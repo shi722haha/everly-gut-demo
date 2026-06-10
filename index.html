@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>肠胃助手 · 一页为主</title>
+<style>
+  :root{ --ink:#2F3B37; --ink2:#9AA8A2; --line:#EAF1EE; --accent:#4FC0A1; --accent-deep:#34A98A; --accent-soft:#E6F7F1; --accent-line:#C3EADD; --mint:#F2F9F7; --blue:#6AA6DB; --blue-soft:#EAF3FB; --blue-line:#CFE3F4; --warn-soft:#FCEFE4; --warn-deep:#C26A33; }
+  *{ box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  body{ margin:0; background:#E3ECE9; font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif; display:flex; justify-content:center; align-items:flex-start; min-height:100vh; padding:22px 16px; color:var(--ink); }
+  .phone{ width:100%; max-width:384px; border-radius:44px; overflow:hidden; position:relative; box-shadow:0 22px 55px rgba(60,110,95,.20); height:812px; }
+  .screen{ position:absolute; inset:0; display:none; flex-direction:column; animation:fade .35s ease; } .screen.active{ display:flex; }
+  @keyframes fade{ from{opacity:0;} to{opacity:1;} }
+  .statusbar{ display:flex; justify-content:space-between; align-items:center; padding:15px 27px 0; font-size:13px; font-weight:600; flex:none; } .statusbar .dots{ letter-spacing:1px; opacity:.5; font-size:11px; }
+
+  #lock{ background:linear-gradient(165deg,#BFE0D4,#9FCBBE 50%,#88B7C9); color:#1f2b29; } #lock .statusbar{ color:#244; }
+  #lock .clock{ text-align:center; margin-top:46px; } #lock .clock .d{ font-size:15px; font-weight:600; opacity:.8; } #lock .clock .t{ font-size:70px; font-weight:300; line-height:1.05; }
+  .notif{ margin:auto 14px 12px; background:rgba(255,255,255,.85); backdrop-filter:blur(14px); border-radius:22px; padding:15px 16px; box-shadow:0 8px 24px rgba(40,70,60,.18); cursor:pointer; }
+  .notif:active{ transform:scale(.985); } .notif .nh{ display:flex; align-items:center; gap:8px; font-size:12px; color:#5a6864; margin-bottom:7px; }
+  .notif .nh .ic{ width:20px;height:20px;border-radius:6px;background:linear-gradient(135deg,#5BCBAC,#43B596);display:flex;align-items:center;justify-content:center;color:#fff;font-size:11px; }
+  .notif .nh b{ color:#33403B; } .notif .nh .tm{ margin-left:auto; } .notif .nb{ font-size:14.5px; line-height:1.55; color:#26312d; }
+  #lock .swipe{ text-align:center; font-size:12px; color:#33514a; opacity:.7; margin-bottom:18px; }
+
+  #app{ background:linear-gradient(180deg,#FCFEFD,#F1F9F6); } #app .statusbar{ color:#56635E; }
+  .scroll{ flex:1; overflow-y:auto; padding:6px 22px 26px; }
+  .hello{ font-size:13px; color:var(--ink2); margin:8px 2px 2px; } h2{ font-size:21px; margin:2px 2px 14px; font-weight:600; }
+  .sechead{ font-size:13.5px; font-weight:700; color:#46504A; margin:20px 2px 10px; }
+  .card{ background:#fff; border:1px solid var(--line); border-radius:20px; padding:16px; box-shadow:0 4px 14px rgba(70,120,105,.05); margin-bottom:12px; }
+  .trace{ font-size:11px; color:#AAB4AE; margin-top:11px; padding-top:9px; border-top:1px dashed #EBF1EE; } .trace b{ color:#7FA894; font-weight:600; }
+  .risklight{ display:flex;align-items:center;gap:9px;font-size:13px;color:#5F6E66;background:#FCF4ED;border:1px solid #F1DECF;border-radius:13px;padding:10px 13px;margin-bottom:14px;font-weight:600; }
+  .risklight .dot{ width:11px;height:11px;border-radius:50%;flex:none;box-shadow:0 0 0 4px rgba(232,145,91,.16);background:#E8915B; } .risklight b{ color:#C26A33; } .risklight .rl-note{ margin-left:auto;font-weight:400;color:#AEBAB4;font-size:11px; }
+
+  .scorecard{ display:flex; align-items:center; gap:15px; }
+  .ring{ width:76px;height:76px;flex:none;border-radius:50%;display:flex;align-items:center;justify-content:center;background:conic-gradient(#4FC0A1 0 64%,#EAF1EE 64% 100%); }
+  .ring .inner{ width:60px;height:60px;border-radius:50%;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center; } .ring .num{ font-size:23px;font-weight:700;color:var(--accent-deep);line-height:1; } .ring .of{ font-size:10px;color:var(--ink2); }
+  .goalpill{ display:inline-block;font-size:11.5px;font-weight:600;color:var(--accent-deep);background:var(--accent-soft);border:1px solid var(--accent-line);padding:4px 11px;border-radius:999px;margin-bottom:9px; }
+  .scorecard .st{ font-size:15px;font-weight:700; } .scorecard .sd{ font-size:12px;color:var(--ink2);margin-top:5px;line-height:1.55; }
+
+  .why .lead{ font-size:14px;font-weight:600;margin:0 0 12px;line-height:1.5; }
+  .ev{ display:flex;gap:10px;align-items:flex-start;font-size:13px;color:#54625B;line-height:1.5;margin-bottom:9px; } .ev .ei{ flex:none;width:22px;text-align:center; } .ev b{ color:#33403B; }
+  .src{ display:inline-flex;font-size:10.5px;font-weight:600;color:var(--blue);background:var(--blue-soft);border:1px solid var(--blue-line);padding:1px 6px;border-radius:999px; }
+  .concl{ font-size:13px;color:#3B4742;background:var(--accent-soft);border-radius:12px;padding:11px 13px;line-height:1.6;margin-top:4px; }
+  .ask{ font-size:13.5px;font-weight:600;color:#46504A;margin:18px 2px 10px; }
+  .acts{ display:flex;flex-direction:column;gap:9px; }
+  .act{ width:100%;padding:13px;border-radius:14px;border:1px solid var(--accent-line);background:#fff;font-size:14.5px;color:#3B4742;cursor:pointer;font-weight:600;text-align:center; } .act:active{ transform:scale(.98); }
+  .act.primary{ border:none;color:#fff;background:linear-gradient(90deg,#5BCBAC,#4BBD9D);box-shadow:0 9px 20px rgba(79,192,161,.32); }
+  .sub2{ font-size:12px;color:var(--ink2);margin-top:8px;line-height:1.55; }
+  .next{ background:var(--mint);border:1px dashed var(--accent-line);border-radius:14px;padding:13px;font-size:12.5px;color:#4D6A5E;line-height:1.65; } .next b{ color:var(--accent-deep); }
+  .logbtn{ width:100%;padding:14px;border-radius:14px;border:1.5px dashed var(--accent-line);background:rgba(255,255,255,.6);color:var(--accent-deep);font-size:14px;font-weight:600;cursor:pointer; }
+
+  .drill{ display:flex;align-items:center;justify-content:space-between;background:#fff;border:1px solid var(--line);border-radius:18px;padding:15px 16px;box-shadow:0 4px 14px rgba(70,120,105,.05);cursor:pointer;margin-top:22px; } .drill:active{ transform:scale(.99); }
+  .drill{ padding:17px 18px; } .drill .dt{ font-size:15px;font-weight:700; } .drill .ds{ font-size:12.5px;color:var(--accent-deep);margin-top:4px;font-weight:600; } .drill .dstats{ font-size:11.5px;color:#A7B0AA;margin-top:6px; } .drill .arr{ font-size:24px;color:#C2BBB0;font-weight:300; }
+  .detail-sum{ font-size:12.5px;color:var(--ink2);margin:-8px 2px 8px;line-height:1.5; }
+  .backrow{ font-size:14px;color:var(--ink2);cursor:pointer;margin:8px 0 6px;display:inline-flex;align-items:center;gap:5px; } .backrow .arr{ font-size:18px; }
+
+  .risk{ display:flex;align-items:center;gap:11px;padding:11px 0;border-bottom:1px solid var(--line); } .risk:last-child{ border-bottom:none; }
+  .risk .rn{ font-size:13.5px;font-weight:600;flex:1; } .risk .rn small{ font-weight:400;color:#AEBAB4;font-size:11px; }
+  .meter{ display:flex;gap:3px; } .meter i{ width:8px;height:8px;border-radius:50%;background:#E2DAD0; } .meter i.f{ background:var(--warn-deep); }
+  .safe{ display:flex;align-items:center;gap:9px;font-size:13.5px;color:#3B4742;padding:9px 0; } .safe .ck{ color:var(--accent-deep);font-weight:700; }
+  .item .name{ font-size:14px;font-weight:600; } .twoscore{ display:flex;gap:9px;margin:10px 0 8px; }
+  .ss{ flex:1;border-radius:11px;padding:8px 10px;text-align:center; } .ss .lab{ font-size:10.5px;opacity:.8; } .ss .val{ font-size:13px;font-weight:700;margin-top:2px; }
+  .ss.normal{ background:var(--accent-soft);color:var(--accent-deep); } .ss.you{ background:var(--warn-soft);color:var(--warn-deep); }
+  .note{ font-size:12px;color:#7C8A82;line-height:1.55; }
+  .range .rname{ font-size:13px;font-weight:600;margin-bottom:9px; } .bar{ position:relative;height:14px;border-radius:8px;overflow:hidden;display:flex; }
+  .bar .z{ height:100%; } .z.low{ flex:32;background:#F6D9C4; } .z.ok{ flex:36;background:#BFE8D5; } .z.high{ flex:32;background:#F6D9C4; } .bar .mk{ position:absolute;top:-3px;width:4px;height:20px;border-radius:2px;background:#3B4742; }
+  .rlab{ display:flex;justify-content:space-between;font-size:11px;color:var(--ink2);margin-top:7px; } .rnote{ font-size:12px;color:#7C8A82;margin-top:9px;line-height:1.55; }
+  .rhythm{ display:flex;justify-content:space-between;text-align:center; } .rhythm .r .rv{ font-size:15px;font-weight:700;color:var(--accent-deep); } .rhythm .r .rl{ font-size:11px;color:var(--ink2);margin-top:3px; }
+  .pill2{ font-size:11px;font-weight:600;padding:2px 8px;border-radius:999px; } .pdrop{ color:var(--warn-deep);background:var(--warn-soft); } .pclimb{ color:var(--accent-deep);background:var(--accent-soft); }
+  .trendcap{ font-size:12px;color:#7C8A82;line-height:1.6;margin-top:9px; }
+  .nutri-sum{ font-size:12.5px;color:#5F6E66;line-height:1.55;margin-bottom:13px; } .nutri-sum b{ color:#3B4742; }
+  .nlegend{ font-size:11px;color:#AEBAB4;margin-bottom:13px; }
+  .nrow{ display:flex;align-items:center;gap:11px;margin-bottom:13px; } .nrow .nname{ width:72px;flex:none;font-size:12.5px;font-weight:600;color:#46504A; }
+  .nbar{ flex:1;position:relative;height:10px;border-radius:6px;overflow:hidden;display:flex; } .nbar .mk{ position:absolute;top:-3px;width:3px;height:16px;border-radius:2px;background:#3B4742; }
+  .ntag{ width:34px;flex:none;text-align:right;font-size:11.5px;font-weight:700; } .ntag.low,.ntag.high{ color:var(--warn-deep); } .ntag.ok{ color:var(--accent-deep); }
+  .ngut{ font-size:12px;color:#7C8A82;line-height:1.55;margin-top:6px; } .ngut b{ color:var(--warn-deep); }
+  .facgroup{ margin-bottom:13px; } .facgroup-h{ font-size:12px;font-weight:700;color:#7C8A82;margin:0 0 4px; }
+  .facitem{ border-bottom:1px solid #F1F5F3; } .facitem:last-child{ border-bottom:none; }
+  .facrow{ display:flex;align-items:center;gap:8px;padding:9px 1px; } .facrow .fn{ flex:1;font-size:13px;color:#46504A; } .facrow .exp{ color:#C2BBB0;font-size:15px;transition:.2s;cursor:pointer; } .facitem.open .exp{ transform:rotate(90deg); }
+  .facrow .fs{ font-size:11px;font-weight:700;padding:3px 10px;border-radius:999px;flex:none; } .fs.cf{ color:var(--warn-deep);background:var(--warn-soft); } .fs.wt{ color:#B9892E;background:#FBF1DC; }
+  .facd{ display:none;font-size:12px;color:#7C8A82;padding:0 0 10px 2px;line-height:1.5; } .facitem.open .facd{ display:block; }
+  .swapblk{ border-radius:12px;padding:11px 13px;font-size:13.5px;font-weight:600;margin-bottom:8px; } .swapblk:last-child{ margin-bottom:0; } .swapblk.bad{ background:var(--warn-soft);color:var(--warn-deep); } .swapblk.good{ background:var(--accent-soft);color:var(--accent-deep); }
+  .redline{ display:flex;align-items:flex-start;gap:11px;padding:9px 0;border-bottom:1px solid #F1F5F3; } .redline:last-child{ border-bottom:none; }
+  .redline .rl-ico{ font-size:20px;flex:none;width:24px;text-align:center; } .redline b{ font-size:14px;color:#3B4742; } .redline .rl-sub{ font-size:12px;color:var(--ink2);margin-top:3px; }
+
+  #log{ position:absolute; inset:0; background:rgba(40,60,52,.35); display:none; align-items:flex-end; z-index:9; } #log.open{ display:flex; }
+  .sheet{ width:100%; background:#fff; border-radius:26px 26px 0 0; padding:22px; animation:up .3s ease; } @keyframes up{ from{transform:translateY(100%);} to{transform:none;} }
+  .sheet h3{ font-size:18px; margin:0 0 4px; } .sheet .sp{ font-size:12.5px; color:var(--ink2); margin:0 0 16px; }
+  .logtiles{ display:flex;gap:11px;margin-bottom:14px; } .ltile{ flex:1;border:1.5px solid var(--line);border-radius:16px;padding:15px 8px;text-align:center;cursor:pointer;background:#fff; } .ltile:active{ transform:scale(.97); } .ltile.on{ border-color:var(--accent);background:var(--accent-soft); }
+  .ltile .lti{ font-size:25px; } .ltile .ltt{ font-size:14px;font-weight:700;margin-top:6px;color:#3B4742; } .ltile.on .ltt{ color:var(--accent-deep); } .ltile .lts{ font-size:11px;color:var(--ink2);margin-top:2px; }
+  .arealab{ font-size:12px;font-weight:700;color:#7C8A82;margin:0 0 10px; }
+  .photo-cta{ width:100%;padding:17px 16px;border-radius:16px;border:1.5px dashed var(--accent-line);background:var(--mint);color:var(--accent-deep);font-size:14.5px;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:9px; } .photo-cta .pc{ font-size:22px; }
+  .reccard{ display:flex;gap:12px;align-items:center;background:#F4F8F6;border-radius:14px;padding:12px;margin-bottom:10px; } .recimg{ width:48px;height:48px;border-radius:12px;background:#fff;display:flex;align-items:center;justify-content:center;font-size:25px;border:1px solid var(--line);flex:none; }
+  .recname{ font-size:14.5px;font-weight:600; } .reccal{ font-size:12px;color:var(--ink2);margin-top:3px; }
+  .recflag{ font-size:12.5px;color:var(--warn-deep);background:var(--warn-soft);border-radius:11px;padding:10px 12px;line-height:1.5; } .fix{ display:inline-block;font-size:12px;color:var(--blue);margin-top:10px;cursor:pointer; }
+  .chips{ display:flex;flex-wrap:wrap;gap:9px; } .chip{ padding:10px 15px;border-radius:13px;background:#F4F8F6;border:1px solid var(--line);font-size:13.5px;color:#56615B;cursor:pointer; } .chip.on{ background:var(--accent-soft);border-color:var(--accent);color:var(--accent-deep);font-weight:600; }
+  .done{ text-align:center; padding:8px 0; } .done .ck{ width:54px;height:54px;border-radius:50%;background:var(--accent-soft);color:var(--accent-deep);display:flex;align-items:center;justify-content:center;font-size:26px;margin:0 auto 12px;border:2px solid var(--accent-line); }
+</style>
+</head>
+<body>
+<div class="phone">
+
+  <!-- 锁屏 push -->
+  <div class="screen active" id="lock">
+    <div class="statusbar"><span>9:02</span><span class="dots">● ● ● ●</span></div>
+    <div class="clock"><div class="d">周三 · 出差第 2 天</div><div class="t">9:02</div></div>
+    <div class="notif" onclick="openApp()">
+      <div class="nh"><span class="ic">◍</span><b>Everly · 肠胃助手</b><span class="tm">现在</span></div>
+      <div class="nb">你最近在出差,这几天肠胃比平时更脆弱。快到你平时喝咖啡的时间了,空腹喝容易不舒服,先吃点东西再喝。</div>
+    </div>
+    <div class="swipe">↑ 点这条打开</div>
+  </div>
+
+  <!-- app -->
+  <div class="screen" id="app">
+    <div class="statusbar"><span>9:02</span><span class="dots">● ● ● ●</span></div>
+    <div class="scroll">
+
+      <!-- ===== 主页:只放最重要的 ===== -->
+      <div id="home">
+        <div class="hello">早安 · 出差第 2 天 · 第 20 天</div>
+        <h2>肠胃助手</h2>
+
+        <div class="card scorecard">
+          <div class="ring"><div class="inner"><div class="num">64</div><div class="of">/100</div></div></div>
+          <div><span class="goalpill">目标 · 保护肠胃</span><div class="st">适合维持,不适合硬冲</div>
+            <div class="sd">在家常态约 75;出差这几天通常会掉一些。</div></div>
+        </div>
+
+        <div class="sechead">为你留意</div>
+        <div class="card why" id="catchCard">
+          <div class="risklight"><span class="dot"></span>今日肠胃风险 · <b>偏高</b><span class="rl-note">出差期</span></div>
+          <div class="lead">有几件事凑到一起了,提醒你一下:</div>
+          <div class="ev"><span class="ei">✈️</span><div>你在出差 —— <span class="src">Apple 健康</span> 看到你这两天的睡眠和活动都和平时不同</div></div>
+          <div class="ev"><span class="ei">📓</span><div>你前三次出差,消化都明显变差</div></div>
+          <div class="ev"><span class="ei">☕</span><div>快到你 <b>9 点</b>的咖啡了;之前空腹喝,有几次都反酸了</div></div>
+          <div class="concl">出差期间肠胃本来就更脆弱。咖啡放到饭后、午饭吃得清淡,基本能稳住现在的 64 分。</div>
+          <div class="ask">你今天怎么安排?</div>
+          <div class="acts">
+            <button class="act primary" onclick="respond('avoid')">好,先吃点再喝</button>
+            <button class="act" onclick="respond('avoid')">午饭也吃清淡</button>
+            <button class="act" onclick="respond('nope')">今天就不喝了</button>
+          </div>
+          <div class="trace">据:<b>出差</b> = Apple 健康睡眠 / 活动 · <b>9 点咖啡</b> = 你的记录学到的习惯 · <b>反酸</b> = 你的餐后反应记录</div>
+        </div>
+        <div id="loopAvoid" style="display:none">
+          <div class="card"><div style="font-size:13px;color:#5F6E66;line-height:1.6">记下了。出差期间我会多留意几天 —— 上次出差你掉到过 51 分,这次帮你稳住。</div></div>
+          <div class="next">🕒 明早我会再提醒你;这几天的午餐和晚餐,也会按出差的情况给你清淡的建议。</div>
+        </div>
+        <div id="loopNope" style="display:none">
+          <div class="card"><div style="font-size:13px;color:#5F6E66;line-height:1.6">好,今天的咖啡提醒先撤掉,明天再问你。</div></div>
+          <div class="next">🍵 想喝点温和的,我可以列几个出差也方便找的选择。</div>
+        </div>
+
+        <div class="sechead">记录</div>
+        <button class="logbtn" onclick="openLog()">＋ 记录这一餐</button>
+
+        <div class="drill" onclick="showDetail()">
+          <div><div class="dt">你的肠胃档案</div><div class="ds">消化偏弱 · 出差期更敏感</div><div class="dstats">影响因素:确认 7 · 观察中 6 · 安心清单 5 · 在家常态 75 分</div></div>
+          <span class="arr">›</span>
+        </div>
+      </div>
+
+      <!-- ===== 嵌套:档案(点进来) ===== -->
+      <div id="detail" style="display:none">
+        <div class="backrow" onclick="showHome()"><span class="arr">‹</span> 返回</div>
+        <h2>你的肠胃档案</h2>
+        <div class="detail-sum">消化偏弱 · 出差期更敏感 · 已记录 20 天</div>
+
+        <div class="sechead">安全红线</div>
+        <div class="card">
+          <div class="redline"><span class="rl-ico">🥜</span><div><b>过敏 · 花生</b><div class="rl-sub">推荐里永久排除,不管营养多好</div></div></div>
+          <div class="redline"><span class="rl-ico">🌿</span><div><b>忌口 · 香菜</b><div class="rl-sub">不会出现在给你的建议里</div></div></div>
+        </div>
+
+        <div class="sechead">这 20 天的变化</div>
+        <div class="card">
+          <svg viewBox="0 0 300 94" width="100%" height="94">
+            <line x1="0" y1="34" x2="300" y2="34" stroke="#EEF3F0" stroke-width="1"/>
+            <line x1="0" y1="62" x2="300" y2="62" stroke="#EEF3F0" stroke-width="1"/>
+            <text x="2" y="31" font-size="9" fill="#C2BBB0">75</text>
+            <text x="2" y="59" font-size="9" fill="#C2BBB0">50</text>
+            <polyline points="6,34 21,32 36,35 51,33 66,34 81,32 96,62 111,58 126,53 141,48 156,43 171,37 186,33 201,32 216,34 231,36 246,41 261,44 276,47 291,48" fill="none" stroke="#4FC0A1" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="96" cy="62" r="3.5" fill="#C26A33"/><circle cx="201" cy="32" r="3" fill="#34A98A"/><circle cx="291" cy="48" r="3.5" fill="#C26A33"/>
+            <text x="96" y="80" font-size="11" fill="#C26A33" font-weight="700" text-anchor="middle">51</text>
+            <text x="201" y="25" font-size="11" fill="#34A98A" font-weight="700" text-anchor="middle">76</text>
+            <text x="289" y="41" font-size="11" fill="#C26A33" font-weight="700" text-anchor="end">64</text>
+          </svg>
+          <div style="display:flex;gap:8px;margin-top:4px"><span class="pill2 pdrop">最低 51 · 第 6 天出差</span><span class="pill2 pclimb">现在 64 · 在家常态 75</span></div>
+          <div class="trendcap">不适来时骤降、恢复时缓升;右端回落到 64,正是这次出差。</div>
+        </div>
+
+        <div class="sechead">今天吃得够不够</div>
+        <div class="card">
+          <div class="nutri-sum">出差外食的老问题都在:<b>油、盐、快碳偏多</b>,<b>纤维和慢碳偏少</b>;蛋白倒是够。记住两头都不好——不是越少越好。</div>
+          <div class="nlegend">横条:左 = 偏少 · 中 = 刚好 · 右 = 偏多</div>
+          <div class="nrow"><div class="nname">热量</div><div class="nbar"><span class="z low"></span><span class="z ok"></span><span class="z high"></span><i class="mk" style="left:68%"></i></div><div class="ntag high">偏多</div></div>
+          <div class="nrow"><div class="nname">蛋白质</div><div class="nbar"><span class="z low"></span><span class="z ok"></span><span class="z high"></span><i class="mk" style="left:50%"></i></div><div class="ntag ok">够</div></div>
+          <div class="nrow"><div class="nname">慢碳 · 复合</div><div class="nbar"><span class="z low"></span><span class="z ok"></span><span class="z high"></span><i class="mk" style="left:15%"></i></div><div class="ntag low">偏少</div></div>
+          <div class="nrow"><div class="nname">快碳 · 精制</div><div class="nbar"><span class="z low"></span><span class="z ok"></span><span class="z high"></span><i class="mk" style="left:82%"></i></div><div class="ntag high">偏多</div></div>
+          <div class="nrow"><div class="nname">脂肪</div><div class="nbar"><span class="z low"></span><span class="z ok"></span><span class="z high"></span><i class="mk" style="left:84%"></i></div><div class="ntag high">偏多</div></div>
+          <div class="nrow"><div class="nname">膳食纤维</div><div class="nbar"><span class="z low"></span><span class="z ok"></span><span class="z high"></span><i class="mk" style="left:14%"></i></div><div class="ntag low">偏少</div></div>
+          <div class="nrow"><div class="nname">钠 · 盐</div><div class="nbar"><span class="z low"></span><span class="z ok"></span><span class="z high"></span><i class="mk" style="left:80%"></i></div><div class="ntag high">偏多</div></div>
+          <div class="ngut">对你的肠胃:<b>脂肪和盐</b>尤其要压;纤维要补,但走<b>可溶(燕麦)、慢慢加</b>。</div>
+          <div class="trace">据:你今天记的 3 餐(拍照识别 + 算量)+ 膳食指南 / DRI 的适宜区间</div>
+        </div>
+
+        <div class="sechead">影响你肠胃的因素</div>
+        <div class="card">
+          <div class="nlegend"><b style="color:var(--warn-deep)">●</b> 已确认(点开看详情)　<b style="color:#B9892E">●</b> 观察中　· 没数据的不显示</div>
+          <div class="facgroup">
+            <div class="facgroup-h">吃的</div>
+            <div class="facitem" onclick="tog(this)"><div class="facrow"><span class="fn">高脂 / 重油</span><span class="exp">›</span><span class="fs cf">已确认</span></div><div class="facd">对上 5/6 次 · 出差晚餐最常见</div></div>
+            <div class="facitem" onclick="tog(this)"><div class="facrow"><span class="fn">空腹咖啡</span><span class="exp">›</span><span class="fs cf">已确认</span></div><div class="facd">对上 4/9 · 早上 9 点空腹时</div></div>
+            <div class="facitem" onclick="tog(this)"><div class="facrow"><span class="fn">酒(应酬)</span><span class="exp">›</span><span class="fs cf">已确认</span></div><div class="facd">应酬后第二天易反酸</div></div>
+            <div class="facitem"><div class="facrow"><span class="fn">辛辣</span><span class="fs wt">观察中</span></div></div>
+            <div class="facitem"><div class="facrow"><span class="fn">高盐 / 加工</span><span class="fs wt">观察中</span></div></div>
+            <div class="facitem"><div class="facrow"><span class="fn">生冷</span><span class="fs wt">观察中</span></div></div>
+          </div>
+          <div class="facgroup">
+            <div class="facgroup-h">怎么吃</div>
+            <div class="facitem" onclick="tog(this)"><div class="facrow"><span class="fn">三餐不规律(出差)</span><span class="exp">›</span><span class="fs cf">已确认</span></div><div class="facd">出差一天常两餐、间隔太长</div></div>
+            <div class="facitem" onclick="tog(this)"><div class="facrow"><span class="fn">吃太饱</span><span class="exp">›</span><span class="fs cf">已确认</span></div><div class="facd">聚餐后明显胀</div></div>
+            <div class="facitem"><div class="facrow"><span class="fn">吃太快</span><span class="fs wt">观察中</span></div></div>
+            <div class="facitem"><div class="facrow"><span class="fn">睡前进食</span><span class="fs wt">观察中</span></div></div>
+          </div>
+          <div class="facgroup">
+            <div class="facgroup-h">身心 · 节律</div>
+            <div class="facitem" onclick="tog(this)"><div class="facrow"><span class="fn">出差 / 节律打乱</span><span class="exp">›</span><span class="fs cf">已确认</span></div><div class="facd">3/3 次出差消化都变差</div></div>
+            <div class="facitem" onclick="tog(this)"><div class="facrow"><span class="fn">睡眠不足</span><span class="exp">›</span><span class="fs cf">已确认</span></div><div class="facd">睡不足 6 小时的次日更敏感</div></div>
+            <div class="facitem"><div class="facrow"><span class="fn">压力大</span><span class="fs wt">观察中</span></div></div>
+          </div>
+          <div class="trace">只列你确实有信号的因素;没数据的不显示。据:你的 食物 × 反应 + Apple 健康</div>
+        </div>
+
+        <div class="sechead">可安心选择</div>
+        <div class="card">
+          <div class="safe"><span class="ck">✓</span> 温和好消化(白粥 / 蒸蛋 / 清蒸鱼)</div>
+          <div class="safe"><span class="ck">✓</span> 可溶纤维(燕麦),别一次太多</div>
+          <div class="safe"><span class="ck">✓</span> 少量多餐,别等太饿</div>
+        </div>
+
+        <div class="sechead">出差早餐,这样换</div>
+        <div class="card">
+          <div class="swapblk bad">✕ 培根 / 煎肠 + 空腹黑咖啡</div>
+          <div class="swapblk good">✓ 燕麦 + 蒸蛋,咖啡放饭后</div>
+        </div>
+
+      </div>
+
+    </div>
+  </div>
+
+  <!-- 记一笔 -->
+  <div id="log">
+    <div class="sheet" id="logSheet">
+      <div id="logMain">
+        <h3>记这一餐</h3><p class="sp">点一个,或两个都点,都可以</p>
+        <div class="logtiles">
+          <div class="ltile" id="tileFood" onclick="pickFood()"><div class="lti">📷</div><div class="ltt">拍食物</div><div class="lts">认出 · 算热量</div></div>
+          <div class="ltile" id="tileMood" onclick="pickMood()"><div class="lti">💗</div><div class="ltt">记感受</div><div class="lts">舒不舒服</div></div>
+        </div>
+        <div id="foodArea" style="display:none;margin-bottom:18px">
+          <div class="arealab">吃了什么</div>
+          <div id="foodEmpty"><button class="photo-cta" onclick="recognize()"><span class="pc">📷</span>拍一下,我帮你认出 + 算热量</button></div>
+          <div id="foodFilled" style="display:none">
+            <div class="reccard"><div class="recimg">🍳</div><div><div class="recname">培根煎蛋 + 黑咖啡</div><div class="reccal">约 420 kcal · 蛋白 18 / 脂肪 30 / 碳水 12 g</div></div></div>
+            <div class="recflag">⚠ 对你的肠胃:高脂加空腹咖啡,正好是你的两个敏感点</div>
+            <a class="fix">认错了?点这里改</a>
+          </div>
+        </div>
+        <div id="moodArea" style="display:none">
+          <div class="arealab">吃完感觉</div>
+          <div class="chips" id="logMood"></div>
+          <div id="logSymp" style="display:none"><p class="sp" style="margin:11px 0 8px">哪种不适?</p><div class="chips" id="logSympC"></div></div>
+        </div>
+        <button class="act primary" style="margin-top:6px" onclick="saveLog()">记下</button>
+        <button class="act" style="margin-top:9px;border:none;background:none;color:var(--ink2)" onclick="closeLog()">取消</button>
+      </div>
+      <div id="logStep3" style="display:none">
+        <div class="done"><div class="ck">✓</div><h3>记下了</h3>
+          <p class="sp">拍了就把热量记进今天摄入;记了感受,就把"食物 × 反应"补进对你的了解 —— 记了哪样,就用哪样。</p>
+          <button class="act" style="margin-top:16px;border:none;background:none;color:var(--ink2)" onclick="closeLog()">好</button></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+function openApp(){ document.getElementById("lock").classList.remove("active"); document.getElementById("app").classList.add("active"); showHome(); }
+function showHome(){ document.getElementById("home").style.display="block"; document.getElementById("detail").style.display="none"; document.querySelector(".scroll").scrollTop=0; }
+function showDetail(){ document.getElementById("home").style.display="none"; document.getElementById("detail").style.display="block"; document.querySelector(".scroll").scrollTop=0; }
+function respond(kind){ document.getElementById("catchCard").style.display="none"; document.getElementById(kind==='nope'?"loopNope":"loopAvoid").style.display="block"; }
+function tog(el){ el.classList.toggle("open"); }
+
+function mk(box,list,single){ list.forEach(t=>{ const c=document.createElement("div"); c.className="chip"; c.textContent=t;
+  c.onclick=()=>{ if(single){ box.querySelectorAll(".chip").forEach(x=>x.classList.remove("on")); } c.classList.toggle("on");
+    if(single){ document.getElementById("logSymp").style.display=(t==="😣 不太舒服")?"block":"none"; } }; box.appendChild(c); }); }
+mk(document.getElementById("logMood"),["😌 挺舒服","🙂 还好","😣 不太舒服"],true);
+mk(document.getElementById("logSympC"),["反酸","胀气","胃痛","恶心"],false);
+function openLog(){ document.getElementById("logMain").style.display="block"; document.getElementById("logStep3").style.display="none"; document.getElementById("foodEmpty").style.display="block"; document.getElementById("foodFilled").style.display="none"; document.getElementById("foodArea").style.display="none"; document.getElementById("moodArea").style.display="none"; document.getElementById("tileFood").classList.remove("on"); document.getElementById("tileMood").classList.remove("on"); document.getElementById("log").classList.add("open"); }
+function closeLog(){ document.getElementById("log").classList.remove("open"); }
+function pickFood(){ const on=document.getElementById("tileFood").classList.toggle("on"); document.getElementById("foodArea").style.display=on?"block":"none"; }
+function pickMood(){ const on=document.getElementById("tileMood").classList.toggle("on"); document.getElementById("moodArea").style.display=on?"block":"none"; }
+function recognize(){ document.getElementById("foodEmpty").style.display="none"; document.getElementById("foodFilled").style.display="block"; }
+function saveLog(){ document.getElementById("logMain").style.display="none"; document.getElementById("logStep3").style.display="block"; }
+</script>
+</body>
+</html>
